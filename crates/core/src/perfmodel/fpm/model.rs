@@ -916,9 +916,13 @@ impl ForwardPassPerfModel {
             }
             // An explicit vLLM regression prices MTP as the depth it was fitted
             // at, and an explicit learned artifact as the depth it was trained at.
+            // Isolated experiment: explicit vLLM DSpark regression fits observed
+            // whole iterations at its pinned scheme identity; it does not build
+            // or scale an analytical draft graph. Auto selection remains gated.
             if let Some(speculation) = &config.speculation
                 && !(config.estimation_mode == mode
-                    && speculation.kind == "mtp"
+                    && (speculation.kind == "mtp"
+                        || (speculation.kind == "dspark" && mode == EstimationMode::FpmRegression))
                     && (mode == EstimationMode::FpmLearned
                         || (mode == EstimationMode::FpmRegression
                             && config.backend == crate::BackendKind::Vllm)))
